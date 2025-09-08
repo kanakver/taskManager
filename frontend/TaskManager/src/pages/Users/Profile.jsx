@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import Navbar from '../../components/Navbar';
 import { Button } from '../../components/ui/button';
 import { Input } from '../../components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
 import { User, Mail, Camera, Save, Edit3, X } from 'lucide-react';
-import { authAPI } from '../../services/api';
+import { authAPI, taskAPI } from '../../services/api';
 import toast from 'react-hot-toast';
 
 const Profile = () => {
@@ -16,6 +17,7 @@ const Profile = () => {
         email: '',
         profileImageUrl: ''
     });
+    const [stats, setStats] = useState({ total: 0, done: 0, pending: 0, inProgress: 0 });
 
     useEffect(() => {
         if (user) {
@@ -24,6 +26,17 @@ const Profile = () => {
                 email: user.email || '',
                 profileImageUrl: user.profileImageUrl || ''
             });
+            // Fetch account statistics
+            (async () => {
+                try {
+                    const response = await taskAPI.getTasks({ limit: 1 });
+                    if (response?.stats) {
+                        setStats(response.stats);
+                    }
+                } catch (e) {
+                    // ignore stats errors silently
+                }
+            })();
         }
     }, [user]);
 
@@ -73,6 +86,7 @@ const Profile = () => {
 
     return (
         <div className="min-h-screen gradient-bg">
+            <Navbar />
             <div className="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
                 <div className="mb-8">
                     <h1 className="text-4xl font-bold text-[#190019] mb-2">Profile Settings</h1>
@@ -223,20 +237,20 @@ const Profile = () => {
                                         <h3 className="text-lg font-semibold text-[#190019] mb-4">Account Statistics</h3>
                                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                             <div className="text-center p-4 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-lg">
-                                                <div className="text-2xl font-bold text-[#522B5B]">0</div>
+                                                <div className="text-2xl font-bold text-[#522B5B]">{stats.total}</div>
                                                 <div className="text-sm text-[#522B5B]/80">Total Tasks</div>
                                             </div>
                                             <div className="text-center p-4 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-lg">
-                                                <div className="text-2xl font-bold text-[#522B5B]">0</div>
+                                                <div className="text-2xl font-bold text-[#522B5B]">{stats.done}</div>
                                                 <div className="text-sm text-[#522B5B]/80">Completed</div>
                                             </div>
                                             <div className="text-center p-4 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-lg">
-                                                <div className="text-2xl font-bold text-[#522B5B]">0</div>
+                                                <div className="text-2xl font-bold text-[#522B5B]">{stats.pending}</div>
                                                 <div className="text-sm text-[#522B5B]/80">Pending</div>
                                             </div>
                                             <div className="text-center p-4 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-lg">
-                                                <div className="text-2xl font-bold text-[#522B5B]">0</div>
-                                                <div className="text-sm text-[#522B5B]/80">This Week</div>
+                                                <div className="text-2xl font-bold text-[#522B5B]">{stats.inProgress}</div>
+                                                <div className="text-sm text-[#522B5B]/80">In Progress</div>
                                             </div>
                                         </div>
                                     </div>

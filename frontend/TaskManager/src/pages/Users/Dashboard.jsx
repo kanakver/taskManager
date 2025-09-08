@@ -45,10 +45,12 @@ const Dashboard = () => {
                 const totalTasks = response.pagination.totalTasks;
                 const pendingTasks = response.tasks.filter(task => task.status === 'pending').length;
                 const doneTasks = response.tasks.filter(task => task.status === 'done').length;
+                const inProgressTasks = response.tasks.filter(task => task.status === 'in_progress').length;
                 
                 setStats({
                     total: totalTasks,
                     pending: pendingTasks,
+                    inProgress: inProgressTasks,
                     done: doneTasks
                 });
             }
@@ -79,20 +81,26 @@ const Dashboard = () => {
     ];
 
     const weeklyData = [
-        { name: 'Mon', completed: 4, pending: 2 },
-        { name: 'Tue', completed: 3, pending: 3 },
-        { name: 'Wed', completed: 5, pending: 1 },
-        { name: 'Thu', completed: 2, pending: 4 },
-        { name: 'Fri', completed: 6, pending: 2 },
-        { name: 'Sat', completed: 3, pending: 1 },
-        { name: 'Sun', completed: 4, pending: 2 }
+        { name: 'Mon', completed: stats.done, pending: stats.pending },
+        { name: 'Tue', completed: stats.done, pending: stats.pending },
+        { name: 'Wed', completed: stats.done, pending: stats.pending },
+        { name: 'Thu', completed: stats.done, pending: stats.pending },
+        { name: 'Fri', completed: stats.done, pending: stats.pending },
+        { name: 'Sat', completed: stats.done, pending: stats.pending },
+        { name: 'Sun', completed: stats.done, pending: stats.pending }
     ];
 
-    const priorityData = [
-        { name: 'High', value: 3, color: '#EF4444' },
-        { name: 'Medium', value: 5, color: '#F59E0B' },
-        { name: 'Low', value: 2, color: '#10B981' }
-    ];
+    const priorityData = (() => {
+        const counts = tasks.reduce((acc, t) => {
+            acc[t.priority || 'medium'] = (acc[t.priority || 'medium'] || 0) + 1;
+            return acc;
+        }, {});
+        return [
+            { name: 'High', value: counts.high || 0, color: '#EF4444' },
+            { name: 'Medium', value: counts.medium || 0, color: '#F59E0B' },
+            { name: 'Low', value: counts.low || 0, color: '#10B981' }
+        ];
+    })();
 
     if (loading) {
   return (

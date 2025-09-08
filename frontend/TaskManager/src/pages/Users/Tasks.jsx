@@ -65,7 +65,7 @@ const Tasks = () => {
 
     const handleStatusToggle = async (taskId, currentStatus) => {
         try {
-            const newStatus = currentStatus === 'pending' ? 'done' : 'pending';
+            const newStatus = currentStatus === 'pending' ? 'in_progress' : currentStatus === 'in_progress' ? 'done' : 'pending';
             await taskAPI.updateTask(taskId, { status: newStatus });
             toast.success('Task status updated');
             fetchTasks();
@@ -107,6 +107,7 @@ const Tasks = () => {
     const getStatusColor = (status) => {
         switch (status) {
             case 'done': return 'bg-green-100 text-green-800';
+            case 'in_progress': return 'bg-blue-100 text-blue-800';
             case 'pending': return 'bg-yellow-100 text-yellow-800';
             default: return 'bg-gray-100 text-gray-800';
         }
@@ -173,6 +174,15 @@ const Tasks = () => {
                                 >
                                     <Clock className="w-3 h-3" />
                                     <span>Pending</span>
+                                </Button>
+                                <Button
+                                    variant={statusFilter === 'in_progress' ? 'default' : 'outline'}
+                                    onClick={() => handleStatusFilter({ target: { value: 'in_progress' } })}
+                                    size="sm"
+                                    className="flex items-center space-x-1"
+                                >
+                                    <Clock className="w-3 h-3" />
+                                    <span>In Progress</span>
                                 </Button>
                                 <Button
                                     variant={statusFilter === 'done' ? 'default' : 'outline'}
@@ -262,7 +272,7 @@ const Tasks = () => {
                                                     size="sm"
                                                     className="text-xs"
                                                 >
-                                                    {task.status === 'done' ? 'Mark Pending' : 'Mark Done'}
+                                                    {task.status === 'pending' ? 'Mark In Progress' : task.status === 'in_progress' ? 'Mark Done' : 'Mark Pending'}
                                                 </Button>
                                                 <Link to={`/view-task-details/${task._id}`}>
                                                     <Button variant="ghost" size="sm">

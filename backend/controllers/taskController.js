@@ -3,13 +3,14 @@ const Task = require('../models/Tasks');
 // Create a new task
 const createTask = async (req, res) => {
     try {
-        const { title, description, status = 'pending' } = req.body;
+        const { title, description, status = 'pending', priority } = req.body;
         const userId = req.user.id;
 
         const task = await Task.create({
             title,
             description,
             status,
+            ...(priority ? { priority } : {}),
             assignedTo: userId
         });
 

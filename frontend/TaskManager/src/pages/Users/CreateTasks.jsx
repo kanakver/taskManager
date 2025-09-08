@@ -21,7 +21,6 @@ const CreateTasks = () => {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        status: 'pending',
         priority: 'medium'
     });
     const [loading, setLoading] = useState(false);
@@ -45,7 +44,12 @@ const CreateTasks = () => {
         setLoading(true);
 
         try {
-            await taskAPI.createTask(formData);
+            // Force default pending status on backend; send only title/description/priority
+            await taskAPI.createTask({
+                title: formData.title,
+                description: formData.description,
+                priority: formData.priority
+            });
             toast.success('Task created successfully!');
             navigate('/tasks');
         } catch (error) {
@@ -129,23 +133,6 @@ const CreateTasks = () => {
                                     </div>
 
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                        <div className="space-y-2">
-                                            <label htmlFor="status" className="text-sm font-medium text-[#190019] flex items-center space-x-2">
-                                                <CheckCircle className="w-4 h-4" />
-                                                <span>Status</span>
-                                            </label>
-                                            <select
-                                                id="status"
-                                                name="status"
-                                                value={formData.status}
-                                                onChange={handleChange}
-                                                className="w-full px-4 py-3 rounded-lg border-2 border-[#DFB6B2] focus:border-[#522B5B] focus:ring-2 focus:ring-[#522B5B]/20 transition-all duration-300 bg-white/50"
-                                            >
-                                                <option value="pending">Pending</option>
-                                                <option value="done">Done</option>
-                                            </select>
-                                        </div>
-
                                         <div className="space-y-2">
                                             <label htmlFor="priority" className="text-sm font-medium text-[#190019] flex items-center space-x-2">
                                                 <Flag className="w-4 h-4" />
