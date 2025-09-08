@@ -1,7 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
 import { taskAPI } from '../../services/api';
+import { 
+    CheckCircle, 
+    Clock, 
+    Plus, 
+    TrendingUp, 
+    Calendar,
+    BarChart3,
+    PieChart,
+    Activity
+} from 'lucide-react';
+import { PieChart as RechartsPieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, LineChart, Line } from 'recharts';
 import toast from 'react-hot-toast';
 
 const Dashboard = () => {
@@ -10,6 +23,7 @@ const Dashboard = () => {
     const [stats, setStats] = useState({
         total: 0,
         pending: 0,
+        inProgress: 0,
         done: 0
     });
 
@@ -57,131 +71,244 @@ const Dashboard = () => {
         }
     };
 
+    // Chart data
+    const pieData = [
+        { name: 'Completed', value: stats.done, color: '#10B981' },
+        { name: 'In Progress', value: stats.inProgress, color: '#3B82F6' },
+        { name: 'Pending', value: stats.pending, color: '#F59E0B' }
+    ];
+
+    const weeklyData = [
+        { name: 'Mon', completed: 4, pending: 2 },
+        { name: 'Tue', completed: 3, pending: 3 },
+        { name: 'Wed', completed: 5, pending: 1 },
+        { name: 'Thu', completed: 2, pending: 4 },
+        { name: 'Fri', completed: 6, pending: 2 },
+        { name: 'Sat', completed: 3, pending: 1 },
+        { name: 'Sun', completed: 4, pending: 2 }
+    ];
+
+    const priorityData = [
+        { name: 'High', value: 3, color: '#EF4444' },
+        { name: 'Medium', value: 5, color: '#F59E0B' },
+        { name: 'Low', value: 2, color: '#10B981' }
+    ];
+
     if (loading) {
   return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen gradient-bg">
                 <Navbar />
                 <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#522B5B]"></div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen gradient-bg">
             <Navbar />
-            <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-                <div className="px-4 py-6 sm:px-0">
-                    <h1 className="text-3xl font-bold text-gray-900 mb-8">Dashboard</h1>
-                    
-                    {/* Stats Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                        <div className="bg-white overflow-hidden shadow rounded-lg">
-                            <div className="p-5">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0">
-                                        <div className="w-8 h-8 bg-blue-500 rounded-md flex items-center justify-center">
-                                            <span className="text-white font-bold">T</span>
-                                        </div>
-                                    </div>
-                                    <div className="ml-5 w-0 flex-1">
-                                        <dl>
-                                            <dt className="text-sm font-medium text-gray-500 truncate">
-                                                Total Tasks
-                                            </dt>
-                                            <dd className="text-lg font-medium text-gray-900">
-                                                {stats.total}
-                                            </dd>
-                                        </dl>
-                                    </div>
+            <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                {/* Header */}
+                <div className="mb-8">
+                    <h1 className="text-4xl font-bold text-[#190019] mb-2">Dashboard</h1>
+                    <p className="text-[#522B5B]/80">Welcome back! Here's what's happening with your tasks.</p>
+                </div>
+
+                {/* Stats Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <Card className="glass-effect border-0 hover:scale-105 transition-transform duration-300">
+                        <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-[#522B5B]/80">Total Tasks</p>
+                                    <p className="text-3xl font-bold text-[#190019]">{stats.total}</p>
+                                </div>
+                                <div className="w-12 h-12 bg-gradient-to-r from-[#522B5B] to-[#854F6C] rounded-lg flex items-center justify-center">
+                                    <Activity className="w-6 h-6 text-white" />
                                 </div>
                             </div>
-                        </div>
+                        </CardContent>
+                    </Card>
 
-                        <div className="bg-white overflow-hidden shadow rounded-lg">
-                            <div className="p-5">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0">
-                                        <div className="w-8 h-8 bg-yellow-500 rounded-md flex items-center justify-center">
-                                            <span className="text-white font-bold">P</span>
-                                        </div>
-                                    </div>
-                                    <div className="ml-5 w-0 flex-1">
-                                        <dl>
-                                            <dt className="text-sm font-medium text-gray-500 truncate">
-                                                Pending Tasks
-                                            </dt>
-                                            <dd className="text-lg font-medium text-gray-900">
-                                                {stats.pending}
-                                            </dd>
-                                        </dl>
-                                    </div>
+                    <Card className="glass-effect border-0 hover:scale-105 transition-transform duration-300">
+                        <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-[#522B5B]/80">Pending</p>
+                                    <p className="text-3xl font-bold text-[#190019]">{stats.pending}</p>
+                                </div>
+                                <div className="w-12 h-12 bg-gradient-to-r from-[#F59E0B] to-[#F97316] rounded-lg flex items-center justify-center">
+                                    <Clock className="w-6 h-6 text-white" />
                                 </div>
                             </div>
-                        </div>
+                        </CardContent>
+                    </Card>
 
-                        <div className="bg-white overflow-hidden shadow rounded-lg">
-                            <div className="p-5">
-                                <div className="flex items-center">
-                                    <div className="flex-shrink-0">
-                                        <div className="w-8 h-8 bg-green-500 rounded-md flex items-center justify-center">
-                                            <span className="text-white font-bold">D</span>
-                                        </div>
-                                    </div>
-                                    <div className="ml-5 w-0 flex-1">
-                                        <dl>
-                                            <dt className="text-sm font-medium text-gray-500 truncate">
-                                                Completed Tasks
-                                            </dt>
-                                            <dd className="text-lg font-medium text-gray-900">
-                                                {stats.done}
-                                            </dd>
-                                        </dl>
-                                    </div>
+                    <Card className="glass-effect border-0 hover:scale-105 transition-transform duration-300">
+                        <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-[#522B5B]/80">Completed</p>
+                                    <p className="text-3xl font-bold text-[#190019]">{stats.done}</p>
+                                </div>
+                                <div className="w-12 h-12 bg-gradient-to-r from-[#10B981] to-[#059669] rounded-lg flex items-center justify-center">
+                                    <CheckCircle className="w-6 h-6 text-white" />
                                 </div>
                             </div>
-                        </div>
-                    </div>
+                        </CardContent>
+                    </Card>
 
-                    {/* Recent Tasks */}
-                    <div className="bg-white shadow overflow-hidden sm:rounded-md">
-                        <div className="px-4 py-5 sm:px-6 flex justify-between items-center">
-                            <h3 className="text-lg leading-6 font-medium text-gray-900">
-                                Recent Tasks
-                            </h3>
-                            <Link
-                                to="/tasks"
-                                className="text-blue-600 hover:text-blue-500 text-sm font-medium"
-                            >
-                                View all tasks
+                    <Card className="glass-effect border-0 hover:scale-105 transition-transform duration-300">
+                        <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <p className="text-sm font-medium text-[#522B5B]/80">Completion Rate</p>
+                                    <p className="text-3xl font-bold text-[#190019]">
+                                        {stats.total > 0 ? Math.round((stats.done / stats.total) * 100) : 0}%
+                                    </p>
+                                </div>
+                                <div className="w-12 h-12 bg-gradient-to-r from-[#8B5CF6] to-[#7C3AED] rounded-lg flex items-center justify-center">
+                                    <TrendingUp className="w-6 h-6 text-white" />
+                                </div>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Charts Section */}
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    {/* Task Distribution Pie Chart */}
+                    <Card className="glass-effect border-0">
+                        <CardHeader>
+                            <CardTitle className="flex items-center space-x-2">
+                                <PieChart className="w-5 h-5 text-[#522B5B]" />
+                                <span>Task Distribution</span>
+                            </CardTitle>
+                            <CardDescription>Overview of your task status</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="h-80">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <RechartsPieChart>
+                                        <Pie
+                                            data={pieData}
+                                            cx="50%"
+                                            cy="50%"
+                                            innerRadius={60}
+                                            outerRadius={120}
+                                            paddingAngle={5}
+                                            dataKey="value"
+                                        >
+                                            {pieData.map((entry, index) => (
+                                                <Cell key={`cell-${index}`} fill={entry.color} />
+                                            ))}
+                                        </Pie>
+                                        <Tooltip />
+                                    </RechartsPieChart>
+                                </ResponsiveContainer>
+                            </div>
+                            <div className="flex justify-center space-x-6 mt-4">
+                                {pieData.map((item, index) => (
+                                    <div key={index} className="flex items-center space-x-2">
+                                        <div 
+                                            className="w-3 h-3 rounded-full" 
+                                            style={{ backgroundColor: item.color }}
+                                        />
+                                        <span className="text-sm text-[#522B5B]">{item.name}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    {/* Weekly Progress Bar Chart */}
+                    <Card className="glass-effect border-0">
+                        <CardHeader>
+                            <CardTitle className="flex items-center space-x-2">
+                                <BarChart3 className="w-5 h-5 text-[#522B5B]" />
+                                <span>Weekly Progress</span>
+                            </CardTitle>
+                            <CardDescription>Your productivity over the past week</CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <div className="h-80">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={weeklyData}>
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#DFB6B2" />
+                                        <XAxis dataKey="name" stroke="#522B5B" />
+                                        <YAxis stroke="#522B5B" />
+                                        <Tooltip 
+                                            contentStyle={{
+                                                backgroundColor: '#FBE4D8',
+                                                border: '1px solid #DFB6B2',
+                                                borderRadius: '8px'
+                                            }}
+                                        />
+                                        <Bar dataKey="completed" fill="#10B981" radius={[4, 4, 0, 0]} />
+                                        <Bar dataKey="pending" fill="#F59E0B" radius={[4, 4, 0, 0]} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </CardContent>
+                    </Card>
+                </div>
+
+                {/* Recent Tasks */}
+                <Card className="glass-effect border-0">
+                    <CardHeader>
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <CardTitle className="flex items-center space-x-2">
+                                    <Calendar className="w-5 h-5 text-[#522B5B]" />
+                                    <span>Recent Tasks</span>
+                                </CardTitle>
+                                <CardDescription>Your latest task updates</CardDescription>
+                            </div>
+                            <Link to="/tasks">
+                                <Button variant="outline" size="sm">
+                                    View All
+                                </Button>
                             </Link>
                         </div>
-                        <ul className="divide-y divide-gray-200">
-                            {tasks.length === 0 ? (
-                                <li className="px-4 py-5 sm:px-6">
-                                    <div className="text-center text-gray-500">
-                                        No tasks found. <Link to="/create-tasks" className="text-blue-600 hover:text-blue-500">Create your first task</Link>
-                                    </div>
-                                </li>
-                            ) : (
-                                tasks.map((task) => (
-                                    <li key={task._id} className="px-4 py-4 sm:px-6">
+                    </CardHeader>
+                    <CardContent>
+                        {tasks.length === 0 ? (
+                            <div className="text-center py-12">
+                                <div className="w-16 h-16 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <Plus className="w-8 h-8 text-[#522B5B]" />
+                                </div>
+                                <h3 className="text-lg font-semibold text-[#190019] mb-2">No tasks yet</h3>
+                                <p className="text-[#522B5B]/80 mb-4">Get started by creating your first task</p>
+                                <Link to="/create-tasks">
+                                    <Button className="flex items-center space-x-2">
+                                        <Plus className="w-4 h-4" />
+                                        <span>Create Task</span>
+                                    </Button>
+                                </Link>
+                            </div>
+                        ) : (
+                            <div className="space-y-4">
+                                {tasks.map((task) => (
+                                    <div 
+                                        key={task._id} 
+                                        className="p-4 bg-white/50 rounded-lg border border-white/20 hover:bg-white/70 transition-colors"
+                                    >
                                         <div className="flex items-center justify-between">
                                             <div className="flex-1">
-                                                <h4 className="text-sm font-medium text-gray-900">
+                                                <h4 className="font-semibold text-[#190019] mb-1">
                                                     {task.title}
                                                 </h4>
-                                                <p className="text-sm text-gray-500 mt-1">
+                                                <p className="text-sm text-[#522B5B]/80 mb-2">
                                                     {task.description || 'No description'}
                                                 </p>
-                                                <p className="text-xs text-gray-400 mt-1">
-                                                    Created: {new Date(task.createdAt).toLocaleDateString()}
+                                                <p className="text-xs text-[#522B5B]/60">
+                                                    Created {new Date(task.createdAt).toLocaleDateString()}
                                                 </p>
                                             </div>
-                                            <div className="flex items-center space-x-2">
+                                            <div className="flex items-center space-x-3">
                                                 <span
-                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                                                    className={`px-3 py-1 rounded-full text-xs font-medium ${
                                                         task.status === 'done'
                                                             ? 'bg-green-100 text-green-800'
                                                             : 'bg-yellow-100 text-yellow-800'
@@ -189,48 +316,26 @@ const Dashboard = () => {
                                                 >
                                                     {task.status}
                                                 </span>
-                                                <button
+                                                <Button
                                                     onClick={() => handleStatusToggle(task._id, task.status)}
-                                                    className={`px-3 py-1 text-xs font-medium rounded-md ${
-                                                        task.status === 'done'
-                                                            ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                                                            : 'bg-green-100 text-green-800 hover:bg-green-200'
-                                                    }`}
+                                                    variant="outline"
+                                                    size="sm"
                                                 >
                                                     {task.status === 'done' ? 'Mark Pending' : 'Mark Done'}
-                                                </button>
-                                                <Link
-                                                    to={`/view-task-details/${task._id}`}
-                                                    className="text-blue-600 hover:text-blue-500 text-sm"
-                                                >
-                                                    View
+                                                </Button>
+                                                <Link to={`/view-task-details/${task._id}`}>
+                                                    <Button variant="ghost" size="sm">
+                                                        View
+                                                    </Button>
                                                 </Link>
                                             </div>
                                         </div>
-                                    </li>
-                                ))
-                            )}
-                        </ul>
-                    </div>
-
-                    {/* Quick Actions */}
-                    <div className="mt-8">
-                        <div className="flex space-x-4">
-                            <Link
-                                to="/create-tasks"
-                                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium"
-                            >
-                                Create New Task
-                            </Link>
-                            <Link
-                                to="/tasks"
-                                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md text-sm font-medium"
-                            >
-                                View All Tasks
-                            </Link>
-                        </div>
-                    </div>
-                </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

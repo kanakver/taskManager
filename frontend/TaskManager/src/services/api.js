@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 // Create axios instance with default config
 const api = axios.create({
@@ -92,6 +92,11 @@ export const authAPI = {
 
     getProfile: async () => {
         const response = await api.get('/auth/profile');
+        return response.data;
+    },
+
+    updateProfile: async (profileData) => {
+        const response = await api.put('/auth/profile', profileData);
         return response.data;
     }
 };

@@ -1,7 +1,24 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Progress } from '../../components/ui/progress';
 import { taskAPI } from '../../services/api';
+import { 
+    ArrowLeft, 
+    Edit, 
+    Save, 
+    X, 
+    Trash2, 
+    CheckCircle, 
+    Clock, 
+    Play,
+    Flag,
+    Calendar,
+    Target
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const ViewTaskDetails = () => {
@@ -13,7 +30,9 @@ const ViewTaskDetails = () => {
     const [formData, setFormData] = useState({
         title: '',
         description: '',
-        status: 'pending'
+        status: 'pending',
+        priority: 'medium',
+        progress: 0
     });
     const [saving, setSaving] = useState(false);
     const [deleting, setDeleting] = useState(false);
@@ -30,7 +49,9 @@ const ViewTaskDetails = () => {
             setFormData({
                 title: response.title,
                 description: response.description || '',
-                status: response.status
+                status: response.status,
+                priority: response.priority || 'medium',
+                progress: response.progress || 0
             });
         } catch (error) {
             toast.error('Failed to fetch task details');
@@ -97,6 +118,34 @@ const ViewTaskDetails = () => {
         } catch (error) {
             toast.error('Failed to update task status');
             console.error('Error updating task status:', error);
+        }
+    };
+
+    const handleProgressUpdate = async (newProgress) => {
+        try {
+            await taskAPI.updateTask(id, { progress: newProgress });
+            toast.success('Progress updated!');
+            fetchTask();
+        } catch (error) {
+            toast.error('Failed to update progress');
+        }
+    };
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'done': return 'bg-green-100 text-green-800';
+            case 'in_progress': return 'bg-blue-100 text-blue-800';
+            case 'pending': return 'bg-yellow-100 text-yellow-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
+    };
+
+    const getPriorityColor = (priority) => {
+        switch (priority) {
+            case 'high': return 'bg-red-100 text-red-800 border-red-200';
+            case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'low': return 'bg-green-100 text-green-800 border-green-200';
+            default: return 'bg-gray-100 text-gray-800 border-gray-200';
         }
     };
 

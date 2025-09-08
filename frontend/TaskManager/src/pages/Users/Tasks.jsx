@@ -1,7 +1,23 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 import { taskAPI } from '../../services/api';
+import { 
+    Search, 
+    Filter, 
+    Plus, 
+    CheckCircle, 
+    Clock, 
+    Edit, 
+    Trash2, 
+    Eye,
+    Calendar,
+    Flag,
+    MoreHorizontal
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const Tasks = () => {
@@ -79,183 +95,233 @@ const Tasks = () => {
         setCurrentPage(page);
     };
 
+    const getPriorityColor = (priority) => {
+        switch (priority) {
+            case 'high': return 'bg-red-100 text-red-800 border-red-200';
+            case 'medium': return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            case 'low': return 'bg-green-100 text-green-800 border-green-200';
+            default: return 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+    };
+
+    const getStatusColor = (status) => {
+        switch (status) {
+            case 'done': return 'bg-green-100 text-green-800';
+            case 'pending': return 'bg-yellow-100 text-yellow-800';
+            default: return 'bg-gray-100 text-gray-800';
+        }
+    };
+
     if (loading) {
   return (
-            <div className="min-h-screen bg-gray-50">
+            <div className="min-h-screen gradient-bg">
                 <Navbar />
                 <div className="flex items-center justify-center h-64">
-                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+                    <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-[#522B5B]"></div>
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="min-h-screen bg-gray-50">
+        <div className="min-h-screen gradient-bg">
             <Navbar />
-            <div className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-                <div className="px-4 py-6 sm:px-0">
-                    <div className="flex justify-between items-center mb-8">
-                        <h1 className="text-3xl font-bold text-gray-900">All Tasks</h1>
-                        <Link
-                            to="/create-tasks"
-                            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium"
-                        >
-                            Create New Task
-                        </Link>
+            <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+                {/* Header */}
+                <div className="flex justify-between items-center mb-8">
+                    <div>
+                        <h1 className="text-4xl font-bold text-[#190019] mb-2">All Tasks</h1>
+                        <p className="text-[#522B5B]/80">Manage and organize your tasks efficiently</p>
                     </div>
+                    <Link to="/create-tasks">
+                        <Button className="flex items-center space-x-2">
+                            <Plus className="w-4 h-4" />
+                            <span>Create Task</span>
+                        </Button>
+                    </Link>
+                </div>
 
-                    {/* Search and Filter */}
-                    <div className="bg-white shadow rounded-lg p-6 mb-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label htmlFor="search" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Search Tasks
-                                </label>
-                                <input
-                                    type="text"
-                                    id="search"
-                                    placeholder="Search by title or description..."
-                                    value={search}
-                                    onChange={handleSearch}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
-                                />
+                {/* Search and Filter */}
+                <Card className="glass-effect border-0 mb-8">
+                    <CardContent className="p-6">
+                        <div className="flex flex-col md:flex-row gap-4">
+                            <div className="flex-1">
+                                <div className="relative">
+                                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 w-4 h-4" />
+                                    <Input
+                                        type="text"
+                                        placeholder="Search by title or description..."
+                                        value={search}
+                                        onChange={handleSearch}
+                                        className="pl-10"
+                                    />
+                                </div>
                             </div>
-                            <div>
-                                <label htmlFor="status" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Filter by Status
-                                </label>
-                                <select
-                                    id="status"
-                                    value={statusFilter}
-                                    onChange={handleStatusFilter}
-                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+                            <div className="flex gap-2">
+                                <Button
+                                    variant={statusFilter === 'all' ? 'default' : 'outline'}
+                                    onClick={() => handleStatusFilter({ target: { value: 'all' } })}
+                                    size="sm"
                                 >
-                                    <option value="all">All Tasks</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="done">Done</option>
-                                </select>
+                                    All
+                                </Button>
+                                <Button
+                                    variant={statusFilter === 'pending' ? 'default' : 'outline'}
+                                    onClick={() => handleStatusFilter({ target: { value: 'pending' } })}
+                                    size="sm"
+                                    className="flex items-center space-x-1"
+                                >
+                                    <Clock className="w-3 h-3" />
+                                    <span>Pending</span>
+                                </Button>
+                                <Button
+                                    variant={statusFilter === 'done' ? 'default' : 'outline'}
+                                    onClick={() => handleStatusFilter({ target: { value: 'done' } })}
+                                    size="sm"
+                                    className="flex items-center space-x-1"
+                                >
+                                    <CheckCircle className="w-3 h-3" />
+                                    <span>Done</span>
+                                </Button>
                             </div>
                         </div>
-                    </div>
+                    </CardContent>
+                </Card>
 
-                    {/* Tasks List */}
-                    <div className="bg-white shadow overflow-hidden sm:rounded-md">
-                        {tasks.length === 0 ? (
-                            <div className="text-center py-12">
-                                <div className="text-gray-500 text-lg mb-4">No tasks found</div>
-                                <Link
-                                    to="/create-tasks"
-                                    className="text-blue-600 hover:text-blue-500 font-medium"
-                                >
-                                    Create your first task
-                                </Link>
+                {/* Tasks Grid */}
+                {tasks.length === 0 ? (
+                    <Card className="glass-effect border-0">
+                        <CardContent className="text-center py-12">
+                            <div className="w-16 h-16 bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Plus className="w-8 h-8 text-[#522B5B]" />
                             </div>
-                        ) : (
-                            <ul className="divide-y divide-gray-200">
-                                {tasks.map((task) => (
-                                    <li key={task._id} className="px-4 py-4 sm:px-6 hover:bg-gray-50">
-                                        <div className="flex items-center justify-between">
-                                            <div className="flex-1">
-                                                <h4 className="text-lg font-medium text-gray-900">
-                                                    {task.title}
-                                                </h4>
-                                                <p className="text-sm text-gray-500 mt-1">
-                                                    {task.description || 'No description'}
-                                                </p>
-                                                <p className="text-xs text-gray-400 mt-2">
-                                                    Created: {new Date(task.createdAt).toLocaleDateString()}
-                                                </p>
-                                            </div>
-                                            <div className="flex items-center space-x-3">
+                            <h3 className="text-lg font-semibold text-[#190019] mb-2">No tasks found</h3>
+                            <p className="text-[#522B5B]/80 mb-4">
+                                {search || statusFilter !== 'all' 
+                                    ? 'Try adjusting your search or filter criteria'
+                                    : 'Get started by creating your first task'
+                                }
+                            </p>
+                            <Link to="/create-tasks">
+                                <Button className="flex items-center space-x-2">
+                                    <Plus className="w-4 h-4" />
+                                    <span>Create Task</span>
+                                </Button>
+                            </Link>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {tasks.map((task) => (
+                            <Card key={task._id} className="glass-effect border-0 hover:scale-105 transition-transform duration-300 group">
+                                <CardHeader className="pb-3">
+                                    <div className="flex items-start justify-between">
+                                        <div className="flex-1">
+                                            <CardTitle className="text-lg text-[#190019] line-clamp-2">
+                                                {task.title}
+                                            </CardTitle>
+                                            <CardDescription className="text-[#522B5B]/80 mt-1">
+                                                {task.description || 'No description'}
+                                            </CardDescription>
+                                        </div>
+                                        <div className="flex items-center space-x-1">
+                                            <span
+                                                className={`px-2 py-1 rounded-full text-xs font-medium border ${getStatusColor(task.status)}`}
+                                            >
+                                                {task.status}
+                                            </span>
+                                        </div>
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="pt-0">
+                                    <div className="space-y-3">
+                                        {/* Priority */}
+                                        {task.priority && (
+                                            <div className="flex items-center space-x-2">
+                                                <Flag className="w-4 h-4 text-[#522B5B]/60" />
                                                 <span
-                                                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                                                        task.status === 'done'
-                                                            ? 'bg-green-100 text-green-800'
-                                                            : 'bg-yellow-100 text-yellow-800'
-                                                    }`}
+                                                    className={`px-2 py-1 rounded-full text-xs font-medium border ${getPriorityColor(task.priority)}`}
                                                 >
-                                                    {task.status}
+                                                    {task.priority} Priority
                                                 </span>
-                                                <button
+                                            </div>
+                                        )}
+
+                                        {/* Created Date */}
+                                        <div className="flex items-center space-x-2 text-sm text-[#522B5B]/60">
+                                            <Calendar className="w-4 h-4" />
+                                            <span>Created {new Date(task.createdAt).toLocaleDateString()}</span>
+                                        </div>
+
+                                        {/* Actions */}
+                                        <div className="flex items-center justify-between pt-3 border-t border-[#DFB6B2]/30">
+                                            <div className="flex items-center space-x-2">
+                                                <Button
                                                     onClick={() => handleStatusToggle(task._id, task.status)}
-                                                    className={`px-3 py-1 text-xs font-medium rounded-md ${
-                                                        task.status === 'done'
-                                                            ? 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200'
-                                                            : 'bg-green-100 text-green-800 hover:bg-green-200'
-                                                    }`}
+                                                    variant="outline"
+                                                    size="sm"
+                                                    className="text-xs"
                                                 >
                                                     {task.status === 'done' ? 'Mark Pending' : 'Mark Done'}
-                                                </button>
-                                                <Link
-                                                    to={`/view-task-details/${task._id}`}
-                                                    className="text-blue-600 hover:text-blue-500 text-sm font-medium"
-                                                >
-                                                    View
+                                                </Button>
+                                                <Link to={`/view-task-details/${task._id}`}>
+                                                    <Button variant="ghost" size="sm">
+                                                        <Eye className="w-4 h-4" />
+                                                    </Button>
                                                 </Link>
-                                                <button
-                                                    onClick={() => handleDelete(task._id)}
-                                                    disabled={deletingId === task._id}
-                                                    className="text-red-600 hover:text-red-500 text-sm font-medium disabled:opacity-50"
-                                                >
-                                                    {deletingId === task._id ? 'Deleting...' : 'Delete'}
-                                                </button>
                                             </div>
+                                            <Button
+                                                onClick={() => handleDelete(task._id)}
+                                                disabled={deletingId === task._id}
+                                                variant="ghost"
+                                                size="sm"
+                                                className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                                            >
+                                                {deletingId === task._id ? (
+                                                    <div className="w-4 h-4 border-2 border-red-300 border-t-red-600 rounded-full animate-spin" />
+                                                ) : (
+                                                    <Trash2 className="w-4 h-4" />
+                                                )}
+                                            </Button>
                                         </div>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        ))}
                     </div>
+                )}
 
-                    {/* Pagination */}
-                    {pagination.totalPages > 1 && (
-                        <div className="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6 mt-6">
-                            <div className="flex-1 flex justify-between sm:hidden">
-                                <button
-                                    onClick={() => handlePageChange(currentPage - 1)}
-                                    disabled={!pagination.hasPrevPage}
-                                    className="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    Previous
-                                </button>
-                                <button
-                                    onClick={() => handlePageChange(currentPage + 1)}
-                                    disabled={!pagination.hasNextPage}
-                                    className="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                >
-                                    Next
-                                </button>
-                            </div>
-                            <div className="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
-                                <div>
-                                    <p className="text-sm text-gray-700">
-                                        Showing page <span className="font-medium">{currentPage}</span> of{' '}
-                                        <span className="font-medium">{pagination.totalPages}</span>
-                                    </p>
+                {/* Pagination */}
+                {pagination.totalPages > 1 && (
+                    <Card className="glass-effect border-0 mt-8">
+                        <CardContent className="p-4">
+                            <div className="flex items-center justify-between">
+                                <div className="text-sm text-[#522B5B]/80">
+                                    Showing page <span className="font-medium text-[#190019]">{currentPage}</span> of{' '}
+                                    <span className="font-medium text-[#190019]">{pagination.totalPages}</span>
                                 </div>
-                                <div>
-                                    <nav className="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
-                                        <button
-                                            onClick={() => handlePageChange(currentPage - 1)}
-                                            disabled={!pagination.hasPrevPage}
-                                            className="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            Previous
-                                        </button>
-                                        <button
-                                            onClick={() => handlePageChange(currentPage + 1)}
-                                            disabled={!pagination.hasNextPage}
-                                            className="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                                        >
-                                            Next
-                                        </button>
-                                    </nav>
+                                <div className="flex items-center space-x-2">
+                                    <Button
+                                        onClick={() => handlePageChange(currentPage - 1)}
+                                        disabled={!pagination.hasPrevPage}
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        Previous
+                                    </Button>
+                                    <Button
+                                        onClick={() => handlePageChange(currentPage + 1)}
+                                        disabled={!pagination.hasNextPage}
+                                        variant="outline"
+                                        size="sm"
+                                    >
+                                        Next
+                                    </Button>
                                 </div>
                             </div>
-                        </div>
-                    )}
-                </div>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </div>
     );

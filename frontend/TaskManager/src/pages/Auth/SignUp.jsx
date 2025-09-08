@@ -1,6 +1,10 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../../components/ui/card';
+import { User, Mail, Lock, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 const SignUp = () => {
@@ -11,6 +15,8 @@ const SignUp = () => {
         confirmPassword: ''
     });
     const [loading, setLoading] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const { register } = useAuth();
     const navigate = useNavigate();
 
@@ -39,7 +45,7 @@ const SignUp = () => {
         const result = await register(formData.name, formData.email, formData.password);
         
         if (result.success) {
-            toast.success('Registration successful!');
+            toast.success('Account created successfully! 🎉');
             navigate('/dashboard');
         } else {
             toast.error(result.message);
@@ -48,98 +54,192 @@ const SignUp = () => {
         setLoading(false);
     };
 
-    return (
-        <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-            <div className="max-w-md w-full space-y-8">
-                <div>
-                    <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-                        Create your account
-                    </h2>
-                    <p className="mt-2 text-center text-sm text-gray-600">
-                        Or{' '}
-                        <Link
-                            to="/"
-                            className="font-medium text-blue-600 hover:text-blue-500"
-                        >
-                            sign in to your existing account
-                        </Link>
-                    </p>
-                </div>
-                <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-                    <div className="space-y-4">
-                        <div>
-                            <label htmlFor="name" className="block text-sm font-medium text-gray-700">
-                                Full Name
-                            </label>
-                            <input
-                                id="name"
-                                name="name"
-                                type="text"
-                                required
-                                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                placeholder="Enter your full name"
-                                value={formData.name}
-                                onChange={handleChange}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-                                Email Address
-                            </label>
-                            <input
-                                id="email"
-                                name="email"
-                                type="email"
-                                autoComplete="email"
-                                required
-                                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                placeholder="Enter your email"
-                                value={formData.email}
-                                onChange={handleChange}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-                                Password
-                            </label>
-                            <input
-                                id="password"
-                                name="password"
-                                type="password"
-                                required
-                                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                placeholder="Enter your password"
-                                value={formData.password}
-                                onChange={handleChange}
-                            />
-                        </div>
-                        <div>
-                            <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700">
-                                Confirm Password
-                            </label>
-                            <input
-                                id="confirmPassword"
-                                name="confirmPassword"
-                                type="password"
-                                required
-                                className="mt-1 appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-                                placeholder="Confirm your password"
-                                value={formData.confirmPassword}
-                                onChange={handleChange}
-                            />
-                        </div>
-                    </div>
+    const passwordStrength = (password) => {
+        if (password.length === 0) return { strength: 0, text: '' };
+        if (password.length < 6) return { strength: 1, text: 'Weak' };
+        if (password.length < 8) return { strength: 2, text: 'Fair' };
+        if (password.length >= 8) return { strength: 3, text: 'Strong' };
+    };
 
-                    <div>
-                        <button
-                            type="submit"
-                            disabled={loading}
-                            className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                            {loading ? 'Creating account...' : 'Create account'}
-                        </button>
-                    </div>
-                </form>
+    const passwordStrengthInfo = passwordStrength(formData.password);
+
+    return (
+        <div className="min-h-screen gradient-bg flex items-center justify-center p-4">
+            <div className="w-full max-w-md">
+                <Card className="glass-effect border-0 shadow-2xl">
+                    <CardHeader className="text-center space-y-2">
+                        <div className="mx-auto w-16 h-16 bg-gradient-to-r from-[#522B5B] to-[#854F6C] rounded-full flex items-center justify-center mb-4">
+                            <span className="text-2xl font-bold text-white">T</span>
+                        </div>
+                        <CardTitle className="text-3xl font-bold text-[#190019]">
+                            Join Task Manager
+                        </CardTitle>
+                        <CardDescription className="text-[#522B5B]">
+                            Create your account to get started
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={handleSubmit} className="space-y-6">
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <label htmlFor="name" className="text-sm font-medium text-[#190019]">
+                                        Full Name
+                                    </label>
+                                    <div className="relative">
+                                        <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 w-4 h-4" />
+                                        <Input
+                                            id="name"
+                                            name="name"
+                                            type="text"
+                                            placeholder="Enter your full name"
+                                            value={formData.name}
+                                            onChange={handleChange}
+                                            className="pl-10"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label htmlFor="email" className="text-sm font-medium text-[#190019]">
+                                        Email Address
+                                    </label>
+                                    <div className="relative">
+                                        <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 w-4 h-4" />
+                                        <Input
+                                            id="email"
+                                            name="email"
+                                            type="email"
+                                            placeholder="Enter your email"
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                            className="pl-10"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+                                
+                                <div className="space-y-2">
+                                    <label htmlFor="password" className="text-sm font-medium text-[#190019]">
+                                        Password
+                                    </label>
+                                    <div className="relative">
+                                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 w-4 h-4" />
+                                        <Input
+                                            id="password"
+                                            name="password"
+                                            type={showPassword ? "text" : "password"}
+                                            placeholder="Create a password"
+                                            value={formData.password}
+                                            onChange={handleChange}
+                                            className="pl-10 pr-10"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassword(!showPassword)}
+                                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 hover:text-[#522B5B] transition-colors"
+                                        >
+                                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    {formData.password && (
+                                        <div className="space-y-2">
+                                            <div className="flex space-x-1">
+                                                {[1, 2, 3].map((level) => (
+                                                    <div
+                                                        key={level}
+                                                        className={`h-1 flex-1 rounded-full ${
+                                                            level <= passwordStrengthInfo.strength
+                                                                ? level === 1
+                                                                    ? 'bg-red-400'
+                                                                    : level === 2
+                                                                    ? 'bg-yellow-400'
+                                                                    : 'bg-green-400'
+                                                                : 'bg-gray-200'
+                                                        }`}
+                                                    />
+                                                ))}
+                                            </div>
+                                            <p className={`text-xs ${
+                                                passwordStrengthInfo.strength === 1 ? 'text-red-500' :
+                                                passwordStrengthInfo.strength === 2 ? 'text-yellow-500' :
+                                                passwordStrengthInfo.strength === 3 ? 'text-green-500' : 'text-gray-500'
+                                            }`}>
+                                                {passwordStrengthInfo.text}
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <label htmlFor="confirmPassword" className="text-sm font-medium text-[#190019]">
+                                        Confirm Password
+                                    </label>
+                                    <div className="relative">
+                                        <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 w-4 h-4" />
+                                        <Input
+                                            id="confirmPassword"
+                                            name="confirmPassword"
+                                            type={showConfirmPassword ? "text" : "password"}
+                                            placeholder="Confirm your password"
+                                            value={formData.confirmPassword}
+                                            onChange={handleChange}
+                                            className="pl-10 pr-10"
+                                            required
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                                            className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[#522B5B]/60 hover:text-[#522B5B] transition-colors"
+                                        >
+                                            {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                        </button>
+                                    </div>
+                                    {formData.confirmPassword && (
+                                        <div className="flex items-center space-x-2">
+                                            {formData.password === formData.confirmPassword ? (
+                                                <>
+                                                    <CheckCircle className="w-4 h-4 text-green-500" />
+                                                    <span className="text-xs text-green-500">Passwords match</span>
+                                                </>
+                                            ) : (
+                                                <span className="text-xs text-red-500">Passwords do not match</span>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+
+                            <Button
+                                type="submit"
+                                disabled={loading || formData.password !== formData.confirmPassword}
+                                className="w-full h-12 text-lg font-semibold"
+                            >
+                                {loading ? (
+                                    <div className="flex items-center space-x-2">
+                                        <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                                        <span>Creating account...</span>
+                                    </div>
+                                ) : (
+                                    'Create Account'
+                                )}
+                            </Button>
+                        </form>
+
+                        <div className="mt-6 text-center">
+                            <p className="text-sm text-[#522B5B]">
+                                Already have an account?{' '}
+                                <Link
+                                    to="/"
+                                    className="font-semibold text-[#522B5B] hover:text-[#2B124C] transition-colors"
+                                >
+                                    Sign in here
+                                </Link>
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
             </div>
         </div>
     );

@@ -58,6 +58,7 @@ const getTasks = async (req, res) => {
         // Get stats for all tasks (not filtered)
         const allTasksQuery = { assignedTo: userId };
         const totalPending = await Task.countDocuments({ ...allTasksQuery, status: 'pending' });
+        const totalInProgress = await Task.countDocuments({ ...allTasksQuery, status: 'in_progress' });
         const totalDone = await Task.countDocuments({ ...allTasksQuery, status: 'done' });
         const totalAll = await Task.countDocuments(allTasksQuery);
 
@@ -73,6 +74,7 @@ const getTasks = async (req, res) => {
             stats: {
                 total: totalAll,
                 pending: totalPending,
+                inProgress: totalInProgress,
                 done: totalDone
             }
         });
@@ -104,7 +106,7 @@ const updateTask = async (req, res) => {
     try {
         const { id } = req.params;
         const userId = req.user.id;
-        const { title, description, status } = req.body;
+        const { title, description, status, progress, priority } = req.body;
 
         const task = await Task.findOne({ _id: id, assignedTo: userId });
         
@@ -115,6 +117,22 @@ const updateTask = async (req, res) => {
         // Update fields
         if (title) task.title = title;
         if (description !== undefined) task.description = description;
+        if (priority) task.priority = priority;
+        
+        // Handle progress and status updates
+        if (progress !== undefined) {
+            task.progress = Math.max(0, Math.min(100, progress));
+            
+            // Auto-update status based on progress
+            if (task.progress === 0) {
+                task.status = 'pending';
+            } else if (task.progress > 0 && task.progress < 100) {
+                task.status = 'in_progress';
+            } else if (task.progress === 100) {
+                task.status = 'done';
+            }
+        }
+        
         if (status) task.status = status;
 
         const updatedTask = await task.save();

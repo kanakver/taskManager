@@ -15,8 +15,14 @@ const taskSchema = new mongoose.Schema({
     },
     status: {
         type: String,
-        enum: ['pending', 'done'],
+        enum: ['pending', 'in_progress', 'done'],
         default: 'pending'
+    },
+    progress: {
+        type: Number,
+        min: 0,
+        max: 100,
+        default: 0
     },
     createdAt: {
         type: Date,

@@ -6,10 +6,10 @@ import ProtectedRoute from './components/ProtectedRoute'
 import Login from './pages/Auth/Login'
 import SignUp from './pages/Auth/SignUp'
 import Dashboard from './pages/Users/Dashboard'
-import ManageTasks from './pages/Users/ManageTasks'
 import CreateTasks from './pages/Users/CreateTasks'
 import Tasks from './pages/Users/Tasks'
 import ViewTaskDetails from './pages/Users/ViewTaskDetails'
+import Profile from './pages/Users/Profile'
 
 const App = () => {
   return (
@@ -22,11 +22,6 @@ const App = () => {
           <Route path="/dashboard" element={
             <ProtectedRoute>
               <Dashboard />
-            </ProtectedRoute>
-          } />
-          <Route path="/manage-tasks" element={
-            <ProtectedRoute>
-              <ManageTasks />
             </ProtectedRoute>
           } />
           <Route path="/create-tasks" element={
@@ -42,6 +37,11 @@ const App = () => {
           <Route path="/view-task-details/:id" element={
             <ProtectedRoute>
               <ViewTaskDetails />
+            </ProtectedRoute>
+          } />
+          <Route path="/profile" element={
+            <ProtectedRoute>
+              <Profile />
             </ProtectedRoute>
           } />
         </Routes>

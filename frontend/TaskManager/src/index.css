@@ -1,27 +1,64 @@
-@import url('https://fonts.googleapis.com/css2?family=Epunda+Slab:ital,wght@0,300..900;1,300..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Poppins', sans-serif;
+  --font-display: 'Inter', sans-serif;
   --breakpoint-3xl: 1920px;
-  --color-primary: #1368EC;
+  
+  /* Color Palette from Image */
+  --color-deep-purple: #190019;
+  --color-rich-purple: #2B124C;
+  --color-plum: #522B5B;
+  --color-dusty-rose: #854F6C;
+  --color-soft-pink: #DFB6B2;
+  --color-cream: #FBE4D8;
+  
+  /* Primary Colors */
+  --color-primary: #522B5B;
+  --color-primary-light: #854F6C;
+  --color-primary-dark: #2B124C;
+  --color-secondary: #DFB6B2;
+  --color-accent: #FBE4D8;
+  --color-background: #FBE4D8;
+  --color-surface: #FFFFFF;
+  --color-text: #190019;
+  --color-text-light: #522B5B;
 }
 
 @layer base {
   html {
     font-family: var(--font-display);
   }
+  
+  body {
+    background: linear-gradient(135deg, #FBE4D8 0%, #DFB6B2 100%);
+    min-height: 100vh;
+    color: var(--color-text);
+  }
 }
 
-body {
-  background-color: #fcfbfc;
-  overflow-x: hidden;
-}
-
-.container {
-  @apply max-w-[1440px] mx-auto px-4;
-}
-
-.btn {
-  @apply bg-primary text-white px-4 py-2 rounded-md;
+@layer components {
+  .btn-primary {
+    @apply bg-gradient-to-r from-[#522B5B] to-[#854F6C] text-white px-6 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105;
+  }
+  
+  .btn-secondary {
+    @apply bg-gradient-to-r from-[#DFB6B2] to-[#FBE4D8] text-[#522B5B] px-6 py-3 rounded-lg font-medium shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105;
+  }
+  
+  .card {
+    @apply bg-white/80 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 p-6;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg border-2 border-[#DFB6B2] focus:border-[#522B5B] focus:ring-2 focus:ring-[#522B5B]/20 transition-all duration-300 bg-white/50;
+  }
+  
+  .gradient-bg {
+    background: linear-gradient(135deg, #FBE4D8 0%, #DFB6B2 50%, #854F6C 100%);
+  }
+  
+  .glass-effect {
+    @apply bg-white/20 backdrop-blur-md border border-white/30;
+  }
 }
